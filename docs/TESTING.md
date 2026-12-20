@@ -35,7 +35,7 @@ make cpu-system
 make test-cpu
 ```
 
-使用系统 SuiteSparse KLU 和 ngspice。Python CLI 也支持 `python3 spicex install --system-cpu`。这条路径适合快速检查两个入口。历史性能表采用下方的固定源码版本。
+使用系统 SuiteSparse KLU 和 ngspice。Python CLI 也支持 `python3 spicex install --system-cpu`。此时 `--explain` 显示 `backend=ngspice-system`，可用 `ngspice -v` 核对版本。历史性能表采用下方的固定源码版本，显示 `backend=ngspice47`。
 
 ### NGSPICE 47 源码版
 

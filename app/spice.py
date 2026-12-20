@@ -218,7 +218,8 @@ def simulate(root,files,tmp,fast,note):
         except (OSError,RuntimeError) as e:
             if svc:svc.stdin.close(); svc.wait()
             svc=None; note(f'GPU unavailable ({e}), rerunning on CPU')
-    note(f'backend=ngspice47 workers={n} cases={len(jobs)} V11={bool(svc)} ready_s={time.perf_counter()-start:.6f}')
+    backend = 'ngspice-system' if (w/'orig').is_symlink() else 'ngspice47'
+    note(f'backend={backend} workers={n} cases={len(jobs)} V11={bool(svc)} ready_s={time.perf_counter()-start:.6f}')
     def worker(lane):
         os.sched_setaffinity(0,{cores[lane]})
         while True:
@@ -242,7 +243,7 @@ def simulate(root,files,tmp,fast,note):
                         raise RuntimeError(f'{name} simulation failed {log[:450]}')
                     if device:
                         metrics=(d/'metrics').read_text().split()
-                        if metrics[0]!='1' or int(metrics[-1])<=0:raise ValueError('device class guard')
+                        if not metrics or metrics[0]!='1' or int(metrics[-1])<=0:raise ValueError('device class guard')
                     validate(d/'data.raw',case,result/(name+'_tran.out') if case.sweep else None)
                     (d/'data.raw').rename(target)
                     if device:accelerated.append(name)

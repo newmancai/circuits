@@ -92,6 +92,8 @@ class NativeCPU(unittest.TestCase):
 
     def test_transient_and_sweep_together_in_input_order(self):
         result, status = self.run_cli(EXAMPLES / "rc.cir", EXAMPLES / "sweep.sp", "--fast")
+        backend = "ngspice-system" if (ROOT / "work/orig").is_symlink() else "ngspice47"
+        self.assertIn(f"backend={backend} ", status)
         self.assertIn("gpu_cases=0", status)
         self.assertEqual(len(list(result.glob("*.raw"))), 4)
         self.assertEqual(len(list(result.glob("*.out"))), 3)
