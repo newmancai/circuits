@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""One project-local entry for sparse systems and circuit simulation."""
+import sys
+import time
+started=time.perf_counter()
+from pathlib import Path
+import argparse
+import subprocess
+import os
+import tempfile
+from app.matrix import solve
+from app.spice import simulate
+
+def main():
+    root=Path(__file__).resolve().parent
+    if sys.argv[1:2]==['install']:
+        q=argparse.ArgumentParser(prog="spicex install",description="Build project-local programs from archives/")
+        q.add_argument('--cpu-only',action='store_true')
+        q.parse_args(sys.argv[2:])
+        return subprocess.call(['bash',root/'app/install.sh',*sys.argv[2:]],cwd=root)
+    p=argparse.ArgumentParser(description=__doc__,epilog='First build with spicex install. Only simulate trusted inputs.')
+    p.add_argument('inputs',nargs='+',type=Path)
+    p.add_argument('--mode',choices=['solve','spice','auto'],default='auto')
+    p.add_argument('--rhs',type=Path,help='Matrix Market or one real value per row')
+    p.add_argument('-o','--output',type=Path,required=True,help='new solution file or simulation directory')
+    p.add_argument('--fast',action='store_true',help='allow verified model specialization that may change Newton iteration history')
+    p.add_argument('--explain',action='store_true')
+    a=p.parse_args()
+    def note(s):
+        if a.explain: print(s,file=sys.stderr,flush=True)
+    files=[f.resolve(strict=True) for f in a.inputs]
+    target=a.output.absolute()
+    if os.path.lexists(target):p.error(f'output already exists {target}')
+    kinds=[]
+    for f in files:
+        with f.open('rb') as fp: head=fp.readline(4096).lstrip().lower()
+        kinds.append('solve' if head.startswith(b'%%matrixmarket') else 'spice')
+    mode=a.mode
+    if mode=='auto':
+        if len(set(kinds))!=1:p.error('matrix and circuit inputs need separate invocations')
+        mode=kinds[0]
+    if mode=='solve' and (not a.rhs or len(files)!=1):
+        p.error('solve requires one matrix and --rhs B.mtx or --rhs vector.txt')
+    if mode=='spice' and a.rhs:p.error('--rhs applies only to solve mode')
+    target.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.spicex-',dir=target.parent) as tmp:
+        stage=Path(tmp)
+        if mode=='solve':
+            summary=solve(root,files[0],a.rhs.resolve(strict=True),stage,note)
+            os.link(stage/'solution.mtx',target)
+        else:
+            summary=simulate(root,files,stage,a.fast,note)
+            if os.path.lexists(target):raise FileExistsError(target)
+            (stage/'results').rename(target)
+    note(f'wall_s={time.perf_counter()-started:.6f}')
+    print(f'{summary}  {target}')
+    return 0
+
+if __name__=='__main__':
+    try:sys.exit(main())
+    except (ValueError,RuntimeError,OSError,subprocess.SubprocessError) as exc:
+        sys.exit(f'spicex: {exc}')

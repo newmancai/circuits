@@ -6,6 +6,20 @@
 - [任务二 · 批量 NGSPICE](v10/nextsp/REPORT.md) 收录 Public100 基线、实验分支和统计摘要。
 - [任务二 · V11 跨电路仿真](v11/RESULTS.md) 在十个 ISCAS-85 电路中验证静态参数复用、精确缓存与 H200 就绪合批。[运行方法](v11/README.md)
 
+## 统一入口
+
+在 Linux 上按[安装说明](app/README.md)准备源码包。只需一次构建，随后按输入内容识别模式。输出路径须为新路径。
+
+```bash
+python3 spicex install
+python3 spicex A.mtx --rhs b.mtx -o x.mtx
+python3 spicex amp.cir -o amp-results
+python3 spicex public100.sp -o sweep-results
+python3 spicex c432.net c499.net c880.net c1355.net -o mixed-results --fast --explain
+```
+
+默认保留原有仿真数值路径。`--fast` 可用经过验证的专用实现，浮点舍入、收敛轨迹或步长可能变化。`--explain` 输出选择和回退记录。矩阵求解支持多右端项。当前 X2 服务于独立矩阵，电路仿真的牛顿循环在 NGSPICE 内完成。[验收结果与限制](app/RESULTS.md)
+
 ## 任务二单拓扑基线
 
 使用 16 个物理核和一张已就绪的 H200。两台节点独立各重复 9 轮，用同一种数学方法比较后端。
