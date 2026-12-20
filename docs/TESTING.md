@@ -1,6 +1,6 @@
 # 测试与持续集成
 
-[首页](../README.md) · [实验复现](RESULTS.md) · [CI 记录](https://github.com/newmancai/spice-h200/actions/workflows/ci.yml) · [手动验证](https://github.com/newmancai/spice-h200/actions/workflows/native.yml)
+[首页](../README.md) · [实验复现](RESULTS.md) · [CI 记录](https://github.com/newmancai/circuits/actions/workflows/ci.yml) · [手动验证](https://github.com/newmancai/circuits/actions/workflows/native.yml)
 
 | 目标 | 运行位置 | 检查内容 |
 |---|---|---|

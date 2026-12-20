@@ -1,6 +1,6 @@
-# SPICE H200
+# Circuits
 
-[![CI](https://github.com/newmancai/spice-h200/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/newmancai/spice-h200/actions/workflows/ci.yml)
+[![CI](https://github.com/newmancai/circuits/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/newmancai/circuits/actions/workflows/ci.yml)
 [结果与复现](docs/RESULTS.md) · [测试与 CI](docs/TESTING.md) · [使用手册](app/README.md) · [更新记录](CHANGELOG.md)
 
 `spicex` 通过同一入口处理两类问题。输入稀疏矩阵与一个或多个右端，输出线性方程组的解。输入一个或多个网表，输出 NGSPICE 波形，支持从 Datasweep 一次展开多组参数。
@@ -78,6 +78,12 @@ H200 与 NGSPICE 47 源码构建请在另一份干净检出中按[安装说明](
 
 ## 项目维护
 
-[参与开发](CONTRIBUTING.md) · [数据与安全](SECURITY.md) · [自动检查](https://github.com/newmancai/spice-h200/actions)
+[参与开发](CONTRIBUTING.md) · [数据与安全](SECURITY.md) · [自动检查](https://github.com/newmancai/circuits/actions)
 
-私有研究仓库。赛题输入、模型库、参考波形、第三方安装包和原始日志留在本地。保留各文件的上游版权和许可说明，包括 [Arm 数学库](v10/compat/arm/LICENSE)。尚未指定对外开源许可证。
+仓库公开提供研究代码、示例和实验统计。原始赛题输入、模型库、参考波形、第三方安装包和运行日志留在本地。
+
+## 版权
+
+Copyright © 2026 东南大学 Yuyang Cai
+
+[版权声明](COPYRIGHT)适用于本项目的原创代码和文档。第三方内容沿用各自的版权和许可说明，包括 [Arm 数学库](v10/compat/arm/LICENSE)。
