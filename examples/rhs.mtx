@@ -1,0 +1,7 @@
+%%MatrixMarket matrix array real general
+% Columns are [1, 11] and [-3, -1]. Expected X = [1 -1; 2 0].
+2 2
+1
+11
+-3
+-1

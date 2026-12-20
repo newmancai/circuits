@@ -1,0 +1,25 @@
+name: 性能对照或回归
+description: 记录相同输入和资源下的性能变化
+title: "[Perf] "
+body:
+  - type: textarea
+    id: setup
+    attributes:
+      label: 版本、负载和资源
+      description: 填写基线与候选提交、公开样例名或哈希、核数、卡数、驱动、编译器和资源隔离情况。请勿上传私有数据。
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: 复现命令和计时范围
+      description: 写明冷启动、常驻或内核计时，以及是否计入输入输出、校验和重试。
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: 逐轮耗时及数值对照
+      description: 说明预热、单位、重复次数、失败样本、残差或波形误差和回退次数。
+    validations:
+      required: true

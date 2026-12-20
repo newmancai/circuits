@@ -18,6 +18,24 @@ def prepare(src,dst):
         for v in values:f.write(f'{v:.17g}\n')
     return dst
 
+def verified_errors(report):
+    """Reject truncated or inconsistent successful verifier output."""
+    done = re.search(r'^VERIFIED n=\d+ cols=(\d+)\s*\Z', report, re.M)
+    entries = re.findall(r'^col=(\d+) eta=(\S+)', report, re.M)
+    if not done or not entries or len(entries) != int(done[1]):
+        return []
+    errors = []
+    for expected, (column, value) in enumerate(entries, 1):
+        try:
+            eta = float(value)
+        except ValueError:
+            return []
+        if int(column) != expected or not 0 <= eta <= 1e-10:
+            return []
+        errors.append(eta)
+    return errors
+
+
 def solve(root,matrix,rhs,tmp,note):
     b=prepare(rhs,tmp/'rhs.mtx')
     out=tmp/'solution.mtx'
@@ -40,7 +58,7 @@ def solve(root,matrix,rhs,tmp,note):
         q=invoke('x2')
         if q.returncode==0:
             v=invoke('verify')
-            if not v.returncode:
+            if not v.returncode and verified_errors(v.stdout):
                 p=q;backend='X2'
             else:errors.append(v.stdout)
         else:errors.append(q.stdout)
@@ -50,7 +68,7 @@ def solve(root,matrix,rhs,tmp,note):
     if p.returncode:raise RuntimeError('matrix solve failed '+(p.stdout+'\n'+'\n'.join(errors))[-700:])
     if backend=='KLU':v=invoke('verify')
     if v.returncode:raise RuntimeError('residual check failed '+v.stdout[-400:])
-    eta=[float(x)for x in re.findall(r'\beta=([0-9.eE+-]+)',v.stdout)]
-    if not eta or max(eta)>1.e-10:raise RuntimeError('no verified solution')
+    eta=verified_errors(v.stdout)
+    if not eta:raise RuntimeError('incomplete or invalid residual check')
     note(f'backend={backend} columns={len(eta)} max_eta={max(eta):.6g}')
     return f'solved {len(eta)} RHS, residual {max(eta):.3g}'

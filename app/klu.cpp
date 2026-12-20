@@ -1,6 +1,10 @@
 // Cold path for one matrix, one symbolic plan and one numeric factor for all columns.
 #include "reader.hpp"
+#ifdef SPICEX_SYSTEM_KLU
+#include <suitesparse/klu.h>
+#else
 #include "ngspice/klu.h"
+#endif
 #include <string>
 #include <limits>
 int main(int argc,char **argv){

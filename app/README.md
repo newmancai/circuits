@@ -4,6 +4,8 @@
 
 ## 准备
 
+快速试用可在干净的 Linux 检出中安装发行版的 ngspice 和 SuiteSparse 开发包，运行 `make cpu-system` 与 `make test-cpu`。详见[测试说明](../docs/TESTING.md)。以下介绍复现实验使用的源码构建。
+
 安装 GCC/G++、make、flex、bison、GNU coreutils、taskset。H200 后端使用 CUDA 13 的 nvcc，建议 GCC 13。把 [NGSPICE 47](https://ngspice.sourceforge.io/download.html) 的发布包放到 `archives/ngspice-47.tar.gz`。SHA-256 应为 `894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f`。不解压。
 
 | 可选本地文件 | 启用能力 |

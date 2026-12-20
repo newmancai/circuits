@@ -1,0 +1,63 @@
+name: Native validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        description: Runtime
+        required: true
+        default: ngspice-47
+        options: [ngspice-47, h200]
+
+permissions:
+  contents: read
+
+jobs:
+  release-cpu:
+    if: inputs.target == 'ngspice-47'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential bison flex
+          bash tools/ngspice-source.sh
+          make cpu
+          make test-cpu
+
+  preflight:
+    if: inputs.target == 'h200'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require an enabled trusted runner and the default branch
+        env:
+          ENABLED: ${{ vars.H200_CI_ENABLED }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main || "$ENABLED" != true ]]; then
+            echo "H200 validation requires main and a configured private runner. See docs/TESTING.md."
+            exit 1
+          fi
+
+  h200:
+    needs: preflight
+    if: inputs.target == 'h200' && github.ref == 'refs/heads/main' && vars.H200_CI_ENABLED == 'true'
+    runs-on: [self-hosted, linux, x64, h200]
+    timeout-minutes: 40
+    concurrency: spicex-h200
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and validate on a dedicated H200 allocation
+        run: |
+          : "${SPICEX_ARCHIVES:?set the runner's read-only archive directory}"
+          mkdir -p archives
+          cp "$SPICEX_ARCHIVES"/{ngspice-47,metis-5.1.0}.tar.gz archives/
+          nvidia-smi --query-gpu=name,driver_version --format=csv
+          make gpu
+          make test-cpu test-gpu

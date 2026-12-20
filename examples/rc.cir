@@ -1,0 +1,7 @@
+RC charging curve, one nanosecond time constant
+Vdrive in 0 DC 1
+R1 in out 1k
+C1 out 0 1p ic=0
+.tran 10p 8n uic
+.print tran v(out)
+.end

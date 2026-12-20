@@ -115,7 +115,15 @@ def validate(raw,case,tsv=None):
             if not m or not int(m[1]):raise ValueError('invalid RAW shape')
             return int(m[1])
         n=count('Points');cols=count('Variables')
-        names=[r.split()[1].lower() for r in h.split('Variables:\n')[-1].splitlines() if r.strip()]
+        variables = h.partition('\nVariables:\n')[2]
+        names = []
+        for row in variables.splitlines():
+            parts = row.split()
+            if not parts:
+                continue
+            if len(parts) < 2 or parts[0] != str(len(names)):
+                raise ValueError('invalid RAW variable table')
+            names.append(parts[1].lower())
         width=2 if 'Flags: complex' in h else 1
         size=width*cols*8
         if len(names)!=cols or raw.stat().st_size-f.tell()!=n*size:raise ValueError('truncated or multiple waveforms')

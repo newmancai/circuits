@@ -1,0 +1,21 @@
+{
+  "circuits": 6,
+  "reps": 1,
+  "reverse": false,
+  "cpu_ids": [
+    16,
+    17,
+    18,
+    19
+  ],
+  "inputs": [
+    "c432",
+    "c499",
+    "c880",
+    "c1355",
+    "c1908",
+    "c2670"
+  ],
+  "python": "3.12.3",
+  "cuda_visible_devices": "2"
+}

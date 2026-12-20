@@ -1,0 +1,38 @@
+name: 功能或数值异常
+description: 报告求解失败、回退、输出或精度问题
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: 请使用可共享的小输入。请勿粘贴凭据、内网地址、受限网表或模型。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 出现问题的环节
+      options:
+        - 任务一 · 稀疏 LU
+        - 任务二 · 网表或扫描
+        - 安装、CI 或文档
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 提交号与运行环境
+      description: 操作系统、Python、编译器、构建方式。使用 GPU 时补充可见卡数和 CUDA 版本。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 最小复现步骤
+      description: 优先用 examples 目录中的小样例和一行命令复现。
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 预期和实际结果
+      description: 可附退出状态、误差、失败列、回退或终止时间。
+    validations:
+      required: true

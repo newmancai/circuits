@@ -15,7 +15,9 @@ def main():
     root=Path(__file__).resolve().parent
     if sys.argv[1:2]==['install']:
         q=argparse.ArgumentParser(prog="spicex install",description="Build project-local programs from archives/")
-        q.add_argument('--cpu-only',action='store_true')
+        group=q.add_mutually_exclusive_group()
+        group.add_argument('--cpu-only',action='store_true',help='compile with the local NGSPICE 47 source archive')
+        group.add_argument('--system-cpu',action='store_true',help='use installed ngspice and SuiteSparse for CPU testing')
         q.parse_args(sys.argv[2:])
         return subprocess.call(['bash',root/'app/install.sh',*sys.argv[2:]],cwd=root)
     p=argparse.ArgumentParser(description=__doc__,epilog='First build with spicex install. Only simulate trusted inputs.')
