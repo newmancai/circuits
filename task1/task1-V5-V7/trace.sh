@@ -1,0 +1,1 @@
+source env.sh;nsys profile --sample=none --trace=cuda --cpuctxsw=none --cuda-graph-trace=node -o $1 ./solver "$MTX_DIR/ASIC_100k.mtx" $2 $3 $4 48 1 static >$1.log 2>&1; nsys stats --report cuda_gpu_kern_sum --format csv $1.nsys-rep > $1-kernels.csv;tail -10 $1-kernels.csv

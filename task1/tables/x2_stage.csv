@@ -1,0 +1,7 @@
+node,case,stage,reached_ms,rc,completed_ms,timed_out
+g0010,Hamrle3,create,0.00011903,124,8.811416984,
+g0010,Hamrle3,analyze,8.811536014,124,31939.897792995,
+g0010,Hamrle3,factor,31948.709329009,124,,1
+g0011,Hamrle3,create,0.000291049,124,8.651708007,
+g0011,Hamrle3,analyze,8.651999056,124,31998.588386,
+g0011,Hamrle3,factor,32007.240385056,124,,1

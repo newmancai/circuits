@@ -1,0 +1,20 @@
+# Group split frozen before V8 experiments. Each line has a cohort, group, and one or more matrices.
+original Sandia ASIC_100k ASIC_100ks ASIC_680ks
+original AMD G2_circuit
+original ATandT twotone
+original Rajat rajat13 rajat26 rajat27
+original Hamm add32 bcircuit
+development ATandT onetone1 onetone2 pre2
+development Hamm scircuit hcircuit memplus
+development Sandia ASIC_320k ASIC_320ks ASIC_680k mult_dcop_01
+development Rajat rajat16 rajat21
+development Bomhof circuit_4
+heldout IBM_EDA dc1 trans4 ckt11752_dc_1 ckt11752_tr_0
+heldout Freescale transient nxp1
+heldout IBM_Austin coupled
+heldout HVDC hvdc1 hvdc2
+heldout LiuWenzhuo powersim
+heldout PowerSystem power197k
+heldout TAMU_SmartGridCenter ACTIVSg10K ACTIVSg70K
+heldout IPSO OPF_10000 HTC_336_4438
+heldout TSOPF TSOPF_FS_b39_c7 TSOPF_RS_b39_c19

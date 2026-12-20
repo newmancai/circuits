@@ -1,0 +1,11 @@
+case,url,sha256,n,stored_mtx,type
+ASIC_100k,https://sparse.tamu.edu/MM/Sandia/ASIC_100k.tar.gz,a6a88987093686f6c753421f4a752cbfee26baa4dd6eeba45e1141a4b2f0ebdc,99340,954163,general
+rajat13,https://sparse.tamu.edu/MM/Rajat/rajat13.tar.gz,3ca002d695f7cc450f85b96b4d358d63f3a79bafd0763d78a399f5657a06b2a2,7598,48922,general
+add32,https://sparse.tamu.edu/MM/Hamm/add32.tar.gz,6833acc70604a20962e81999d8bdd63f3d0dd78740d073532cceee5092a5068d,4960,23884,general
+rajat27,https://sparse.tamu.edu/MM/Rajat/rajat27.tar.gz,666e8bab199eaeb6c8284ab9b4b2e3d3050525264177d79caa7cf04d3ee51e43,20640,99777,general
+bcircuit,https://sparse.tamu.edu/MM/Hamm/bcircuit.tar.gz,dea6ba343a5b25a57d39304f134c09d08172cb2bc514373502b4de422cf03cf8,68902,375558,general
+rajat26,https://sparse.tamu.edu/MM/Rajat/rajat26.tar.gz,a3e6aa5b6f55e200cbd365197d004e5053ddccd04afee92fa670cb999963a0eb,51032,249302,general
+G2_circuit,https://sparse.tamu.edu/MM/AMD/G2_circuit.tar.gz,60dea2824fa60e2354b49c6cf41b3e40416b699d6bee2664a5f03f9f2911bddd,150102,438388,symmetric
+twotone,https://sparse.tamu.edu/MM/ATandT/twotone.tar.gz,af4f410bcdd93d4551eab883c4873010bce3417abb00a862dc3b01ab13490ee6,120750,1224224,general
+ASIC_100ks,https://sparse.tamu.edu/MM/Sandia/ASIC_100ks.tar.gz,ff01aa75f3047325eb90c0278fdbbca3714c2a64962ca62b5f9e5f99de07d354,99190,578890,general
+ASIC_680ks,https://sparse.tamu.edu/MM/Sandia/ASIC_680ks.tar.gz,6ebbae6bf87b9f83ee9c91518809fe59d8a1ab31d86e2e493057734df5c585be,682712,2329176,general

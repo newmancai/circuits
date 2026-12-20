@@ -1,0 +1,7 @@
+dss08.whl   NVIDIA cuDSS 0.8.0.10 CUDA 13
+https://files.pythonhosted.org/packages/dd/f8/c9a60c9440dc78c7092f1a0bef3e477039c51a71ac9e219e68c7bda022fa/nvidia_cudss_cu13-0.8.0.10-py3-none-manylinux_2_17_x86_64.whl
+SHA-256 c203d28a015f3184dbcd13581cad03c06a7ce4501692794f2a8b70fc56a376c9
+
+dss10.whl   NVIDIA cuDSS 1.0.0.35 CUDA 13
+https://files.pythonhosted.org/packages/80/b9/cc0002d9a3ceaece702ecd38c3583282d1280f8fcdc1aa1480ee13fbd542/nvidia_cudss_cu13-1.0.0.35-py3-none-manylinux_2_17_x86_64.whl
+SHA-256 eabe9dbbc0181b73d2cd36685a0bdfd9f088e8aa11b975519a4553e972240a15

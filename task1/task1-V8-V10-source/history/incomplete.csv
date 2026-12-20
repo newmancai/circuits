@@ -1,0 +1,7 @@
+﻿node,case,backend,threads,process,tail
+g0010,twotone,klu,1,1,solver=klu threads=1 cpu=35 | eta=2.792302e-07 rel2=5.0822549e-05 component=2.1973329e-05 | numerical check failed
+g0010,twotone,klu,1,2,solver=klu threads=1 cpu=36 | eta=2.792302e-07 rel2=5.0822549e-05 component=2.1973329e-05 | numerical check failed
+g0010,twotone,klu,1,3,solver=klu threads=1 cpu=37 | eta=2.792302e-07 rel2=5.0822549e-05 component=2.1973329e-05 | numerical check failed
+g0011,twotone,klu,1,1,solver=klu threads=1 cpu=35 | eta=2.792302e-07 rel2=5.0822549e-05 component=2.1973329e-05 | numerical check failed
+g0011,twotone,klu,1,2,solver=klu threads=1 cpu=36 | eta=2.792302e-07 rel2=5.0822549e-05 component=2.1973329e-05 | numerical check failed
+g0011,twotone,klu,1,3,solver=klu threads=1 cpu=37 | eta=2.792302e-07 rel2=5.0822549e-05 component=2.1973329e-05 | numerical check failed

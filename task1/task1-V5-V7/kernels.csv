@@ -1,0 +1,15 @@
+version,kernel,pct,count,total_ms,avg_us
+5,"back(Context, int, int)",47.7,1320,37.728295,28.582
+5,"void panel<(bool)0>(Context, int, int)",25.8,1320,20.359933,15.4242
+5,loadInput(Context),16.5,8,13.025772,1628.2215
+5,"updates(Context, int, int)",10.0,1144,7.902424,6.9077
+6,"back(Context, int, int)",47.5,1208,37.869925,31.3493
+6,"void panel<(bool)0>(Context, int, int)",25.6,1208,20.391262,16.880200000000002
+6,loadInput(Context),16.5,8,13.170123,1646.2654
+6,"updates(Context, int, int)",10.4,1200,8.248307,6.873600000000001
+7,"void panel<(bool)1>(Context, int, int)",48.3,904,12.136231,13.425
+7,"updates(Context, int, int)",27.3,872,6.860274,7.8673
+7,"packedBack(Context, int, int)",21.6,904,5.432023,6.0089
+7,"buildMap(Context, const Tile *, const int *)",1.0,1,0.259136,259.136
+7,"segmentNorm(Context, int)",1.0,8,0.25488,31.86
+7,flatInput(Context),0.7,8,0.172224,21.528

@@ -1,0 +1,11 @@
+# Added only after the primary suite, for confirmatory evaluation of V10 extensions.
+followup Bomhof circuit_1 circuit_2 circuit_3
+# rajat10 has only a structural pattern. Use a numerical case in its place.
+followup Rajat rajat15 rajat17 rajat18 rajat20
+followup Sandia adder_dcop_01
+followup IBM_EDA dc2 trans5
+followup Grund meg4
+followup Hamm add20
+followup IPSO HTC_336_9129 OPF_3754 OPF_6000
+followup TSOPF TSOPF_FS_b39_c19 TSOPF_FS_b9_c6 TSOPF_RS_b162_c1 TSOPF_RS_b300_c1
+followup AMD G3_circuit
