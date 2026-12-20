@@ -24,12 +24,18 @@ bash v11/schedule.sh forward
 CUDA_VISIBLE_DEVICES=2 bash v11/micro.sh forward
 CUDA_VISIBLE_DEVICES=1 bash v11/compare.sh forward
 CUDA_VISIBLE_DEVICES=0 bash v11/full.sh 2
+CUDA_VISIBLE_DEVICES=4 bash v11/queue.sh forward
+CUDA_VISIBLE_DEVICES=2 taskset -c 16-20 python3 -B v11/resident.py
 python3 -B v11/collect.py results --complete
 ```
 
 第二台将 `forward` 换为 `reverse`，`full.sh 2` 换为 `full.sh 1`。完整组的 `f` 使用相同 10 核预算，GPU 版 9 个客户端和 1 个服务核。`g10` 为探路组，使用 10 客户端另加服务核。`b` 使用 5 核，`s` 使用 4 核，`m` 为 4 客户端另留 1 核。`serial` 只用 1 核。原始记录在 `work/runs/<标签>`。开发时不同对照系列分配到不同核和 GPU，时间有重叠，共用主机内存和频率预算。复现实验允许串行分组。
 
 ## 时间和误差
+
+`results/*-build.sha256` 记录加入压缩选项前的首版构建，`*-build-compact.sha256` 对应当前源码。当前不带 `compact` 参数仍能构建原始 824 字节布局。若要核对首版文件的逐字节摘要，可在独立副本用 `git apply --unidiff-zero v11/results/original.patch` 还原最初的两个脚本。实际二进制摘要还受构建时间与路径影响。
+
+`q` 从同一批十个电路中按文件列表取前六个，固定 4 核预算比较纯 CPU 四进程和三个客户端加一个 GPU 服务核，分别执行静态、FIFO 和按实例数优先的动态分配。`resident.py` 在同一个服务内跑四次完整四电路混合，客户端每轮退出。首轮预热，其余三轮为常驻。每台 `work/resident/warm.csv` 的 `session_s` 为整个会话耗时，不能按行求和。可在 `work/resident/service.csv` 核对会话处理量。
 
 `wall` 从读取电路、准备输入前计到最后一个子进程和需要的服务退出，包含整批 CUDA 初始化和退出、等待、传输、RAW 写入关闭。Python 解释器启动、参数检查、编译、统计、校验与持久化刷盘在计时之外。`job_wall_sum_s` 是并发任务耗时之和。`ready` 含服务准备，`dispatch_s` 内含设备事件和合批等待，不能相加计算总时间。`cases.csv` 中的 `start` 和 `end` 从同一批次起点计。
 

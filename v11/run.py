@@ -23,7 +23,7 @@ def prepare(name, dest, stop):
     (dest/'input.sp').write_text(s)
 def roster(names):
     return [y for x in names for y in (base if x=='all' else [s+'_ann' for s in base if path(s+'_ann').is_file()] if x=='ann' else [x])]
-def run(a):
+def run(a,resident_path=None):
     names=roster(a.names)
     if any(n not in roster(['all','ann']) for n in names):
         raise ValueError("Use original ISCAS-85 circuit identifiers")
@@ -34,7 +34,7 @@ def run(a):
     out=w/'runs'/a.label
     out.mkdir(parents=True,exist_ok=False)
     start=time.perf_counter()
-    shared=tempfile.NamedTemporaryFile(dir='/dev/shm',prefix='ng11-') if a.mode!='stock' else None
+    shared=tempfile.NamedTemporaryFile(dir='/dev/shm',prefix='ng11-') if a.mode!='stock' and not resident_path else None
     q=queue.Queue()
     order=list(range(len(names)))
     if a.plan=='cells':
@@ -42,9 +42,10 @@ def run(a):
     for i in order: q.put(i)
     env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',LC_ALL='C')
     if shared: env['V11_PATH']=shared.name
+    if resident_path:env['V11_PATH']=resident_path
     service=None
     suffix='-compact' if a.compact else ''
-    if a.mode=='gpu':
+    if a.mode=='gpu' and not resident_path:
         assert len(cores)>lanes and lanes<=12
         service=subprocess.Popen(['taskset','-c',str(cores[lanes]),w/('service'+suffix),str(lanes),str(a.batch),str(a.wait)],cwd=out,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
         if service.stdout.readline().strip()!='READY':raise RuntimeError('GPU service startup failed')
@@ -83,6 +84,7 @@ def run(a):
         if r['rc'] or not (case/'data.raw').exists() or 'aborted' in (case/'log').read_text(errors='replace').lower():
             raise RuntimeError(f"Failed simulation in {case}")
     print('WALL',a.label,wall,flush=True)
+    return doc
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('label')

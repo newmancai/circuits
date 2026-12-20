@@ -1,0 +1,29 @@
+--- a/v11/build.sh
++++ b/v11/build.sh
+@@ -22,3 +22 @@
+-suffix=
+-if [[ ${1:-all} == compact ]]; then suffix=-compact; fi
+-python3 -B v11/generate.py ${suffix:+--compact}
++python3 -B v11/generate.py
+@@ -26 +24 @@
+-cp "$tree/src/ngspice" "work/client$suffix"
++cp "$tree/src/ngspice" work/client
+@@ -28,2 +26,2 @@
+-nvcc -std=c++17 -O3 -arch=sm_90 --fmad=false --prec-div=true --prec-sqrt=true -Xptxas=-v -Iwork -Iv11 v11/service.cu -o "work/service$suffix" -Xcompiler=-pthread >work/service.log 2>&1 || { tail -30 work/service.log; exit 3; }
+-sha256sum work/orig "work/client$suffix" "work/service$suffix" v11/{service.cu,build.sh,generate.py,protocol.h,client.inc} >"work/build$suffix.sha256"
++nvcc -std=c++17 -O3 -arch=sm_90 --fmad=false --prec-div=true --prec-sqrt=true -Xptxas=-v -Iwork -Iv11 v11/service.cu -o work/service -Xcompiler=-pthread >work/service.log 2>&1 || { tail -30 work/service.log; exit 3; }
++sha256sum work/{orig,client,service} v11/{service.cu,build.sh,generate.py} >work/build.sha256
+--- a/v11/generate.py
++++ b/v11/generate.py
+@@ -7 +6,0 @@
+-import sys
+@@ -36,3 +35 @@
+-compact='--compact' in sys.argv
+-extra=(written-set(order)) if compact else set()
+-answer=''.join(' double '+name('here',k)+';\n' for k in sorted(written-extra))
++answer=''.join(' double '+name('here',k)+';\n' for k in sorted(written))
+@@ -55,2 +51,0 @@
+-    if obj=='here' and k in extra:
+-        return 'omit_'+name(obj,k)
+@@ -66 +60,0 @@
+-decl+=''.join('double omit_'+name('here',k)+';\n'for k in sorted(extra))
