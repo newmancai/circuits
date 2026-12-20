@@ -1,0 +1,7 @@
+method,reference,clock,pairs,wins,speedup,q025,q975
+p0_noclone-1_cross-2,p0_noclone-1,full_ms,6,6,1.54179,1.47293,1.57309
+p0_noclone-1_cross-4,p0_noclone-1,full_ms,6,6,1.55874,1.44738,1.60342
+p0_noclone-1_cross-2_tight-1,p0_noclone-1_tight-1,full_ms,6,6,1.43189,1.37638,1.54013
+p0_noclone-1_cross-4_tight-1,p0_noclone-1_tight-1,full_ms,6,6,1.50527,1.47568,1.55308
+p0_noclone-1_cross-2_tight-2,p0_noclone-1_tight-2,full_ms,6,6,1.60627,1.58039,1.64859
+p0_noclone-1_cross-4_tight-2,p0_noclone-1_tight-2,full_ms,6,6,1.5961,1.55015,1.64176

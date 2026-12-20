@@ -1,0 +1,6 @@
+series,requests,unique_rows,different_from_earlier,also_in_earlier
+rTest,4000,3708,3708,0
+rFront,6000,5413,4840,573
+rSafe,8000,7050,5659,1391
+rBound,6000,5421,3805,1616
+rFinal,10000,8573,5884,2689

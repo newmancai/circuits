@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H200 · NGSPICE 任务二实测</title>
+<style>
+:root{--ink:#122f35;--dim:#476169;--paper:#f4f6f4;--line:#dce4df;--hi:#087868;--second:#906023;--base:#67838c;--mark:#e9af52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white;padding:28px 0 30px}
+main,.box{width:min(1150px,93%);margin:auto}
+.brand{letter-spacing:.18em;color:#9bd9ca;font:600 12px/1.4 Consolas,monospace}
+h1{font-size:clamp(24px,3.1vw,38px);margin:14px 0 4px;letter-spacing:.02em;line-height:1.35}
+h2{font-size:21px;margin:0 0 11px}
+h3{font-size:16px;margin:22px 0 8px}
+header p{color:#c5d9d7;margin:8px 0 0}
+a{color:var(--hi);text-decoration:underline;text-underline-offset:3px}
+nav{display:flex;gap:4px;margin:20px 0 16px;border-bottom:1px solid #c7d6d2;overflow:auto}
+nav button{flex:0 0 auto;color:var(--dim);background:none;border:0;border-bottom:3px solid transparent;padding:11px 18px;cursor:pointer;font:inherit;font-weight:600}
+nav button[aria-selected=true]{color:var(--hi);border-bottom-color:var(--hi)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--mark)}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 20px}
+select{font:inherit;font-size:14px;background:white;color:var(--ink);border:1px solid #afc3bc;border-radius:6px;padding:7px 25px 7px 10px}
+label{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:7px}
+section{border:1px solid var(--line);padding:22px 26px;background:white;border-radius:13px;margin:12px 0}
+.note{border-left:4px solid var(--mark);padding:10px 15px;margin:12px 0 18px;background:#fff6e8;color:#634520}
+.muted,small,footer{color:var(--dim);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.kpis>div{border-left:3px solid #86bbac;padding:7px 0 7px 16px}
+.kpis b{display:block;color:var(--hi);font-weight:650;font-size:clamp(22px,2.5vw,32px);line-height:1.4}
+.kpis span{font-size:13px;color:var(--dim)}
+.bar{display:grid;grid-template-columns:190px 1fr 108px;align-items:center;gap:12px;margin:15px 0;font-size:14px}
+.track{background:#edf2f1;border-radius:3px;height:21px;overflow:hidden}
+.track>i{height:100%;display:block;border-radius:3px;background:var(--base)}
+.bar b{text-align:right}
+.legend{display:inline-flex;gap:13px;flex-wrap:wrap;font-size:13px;align-items:center;margin:0 0 9px}
+.legend i{width:11px;height:11px;display:inline-block;margin:0 6px 0 0;border-radius:2px}
+.r{overflow:auto}
+svg{width:100%;min-width:610px;display:block}
+svg text{fill:var(--dim);font-size:13px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+thead th{font-weight:500;color:var(--dim);background:#f0f5f4}
+tbody tr:hover{background:#f4faf9}
+.warn{color:#965121;font-weight:600}
+.ok{color:var(--hi);font-weight:600}
+footer{padding:18px 0 40px}
+[hidden]{display:none!important}
+@media(max-width:690px){section{padding:16px 13px}.kpis{grid-template-columns:1fr}.kpis b{display:inline-block;min-width:138px}.bar{grid-template-columns:1fr 90px;gap:5px}.bar .track{grid-column:1/-1;grid-row:2}.bar b{grid-row:1;grid-column:2}nav button{padding:10px 12px}.controls{gap:8px}td,th{padding:8px}.muted{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="box"><div class="brand">SPICE LAB &nbsp; / &nbsp; 02 &nbsp; · &nbsp; NGSPICE 47</div>
+<h1>多工况仿真，GPU 在哪里有用？</h1>
+<p>两台 H200 服务器独立复测 · 每次共用 16 个 CPU 核 · 从输入到波形输出</p></div></header>
+<main>
+<nav role="tablist" aria-label="实验主题"></nav>
+<div class="note">本图展示保留原始轨迹的基线与早期消融。严格模式与本机原版逐字节一致。跨工况步长提示会改变轨迹，两种模式的公开脚本都通过 100/100，按归档波形双网格检查均为 0/100。<a href="REPORT.md">最新结果见报告第十到十二节</a>。</div>
+<div id="panel0">
+<section><h2>相同工作量下的整批耗时</h2>
+<div class="controls">
+<label>场景<select id="test">
+<option value="single">原始 100 例 · 常驻单卡</option>
+<option value="multi">重复 4 张原始表 · 常驻多卡</option>
+<option value="live100" selected>10,000 行去重参数 · 冷启动</option>
+<option value="finalQueue">突发 12 张派生表 · 常驻双卡</option>
+<option value="coldBurst">突发 12 张派生表 · 单卡冷启动</option>
+<option value="coldBurst2">突发 12 张派生表 · 双卡冷启动</option>
+<option value="cold4">4 张原始表 · 双卡冷启动</option>
+<option value="coldSix">6 张原始表 · 单卡冷启动</option>
+<option value="oneBoot">8 张原始表 · 单卡冷启动</option>
+<option value="cold8">8 张原始表 · 双卡冷启动</option>
+<option value="coldOne12">12 张原始表 · 单卡冷启动</option>
+<option value="coldFinal">12 张原始表 · 双卡冷启动</option>
+<option value="coldOne16">16 张原始表 · 单卡冷启动</option>
+<option value="cold16">16 张原始表 · 双卡冷启动</option>
+</select></label>
+<label>节点<select id="host"><option>g0010</option><option>g0011</option></select></label>
+<label id="cardctrl">卡数<select id="cards"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></label>
+<label>计时<select id="metric"></select></label>
+</div>
+<div id="kpis" class="kpis"></div><div id="bars"></div>
+<div id="clock" class="muted"></div>
+</section>
+<section id="camp"><h2>冷启动的时间花在哪里</h2>
+<p class="muted">该节点三轮中位数，时长以 ms 计。队列里的 100 张表从 0 到 10,070 ms 分批到达。启动阶段可与 CPU 工作重叠。所有 10,000 行在同一拓扑上按原始行混合构造，恢复策略为 R10。</p><div class="r" id="camptable"></div>
+</section>
+<section id="timeline"><h2>一轮中每张表经历了什么</h2>
+<div class="controls"><label>策略<select id="policy"></select></label>
+<label>测量轮次<select id="rep"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label></div>
+<div class="legend"><span><i style="background:#ecc786"></i>排队</span><span><i style="background:#67838c"></i>仅 CPU</span><span><i style="background:#087868"></i>可使用 GPU</span></div>
+<div id="gantt" class="r"></div><p id="gnotes" class="muted"></p></section>
+<section><h2>增加 GPU 数量的收益</h2>
+<p class="muted">4 张原始表同时到达，同一节点共用 16 核。每个数字为该节点 4 轮的中位数，单位为毫秒。</p>
+<div id="scaling" class="r"></div></section>
+<section><h2>拆开等待策略和负载切换的影响</h2>
+<div class="controls"><label>双卡冷启动测试<select id="cmp"></select></label></div>
+<p class="muted" id="cmptext"></p><div class="r" id="cmptable"></div>
+<p class="muted">此表合并两个节点，独立于上方的节点选择。固定策略也会用 CPU 掩盖启动阶段。估时等待依据已完成请求的响应速度调整第一次轮询。积压切换在入队时检查所有空位能否被当前请求填满。<a href="tables/campaign_effects.csv">查看配对区间</a></p></section>
+</div>
+<div id="panel1" hidden>
+<section><h2>共享直流工作点之后，还要独立重建电荷</h2>
+<p>100 行有 94 个不同的直流根。为单独验证等价复用，额外生成了只有 10 组直流参数、每组 10 种电容值的派生表。每行都单独计算瞬态，结果与该输入的原版逐字节一致。</p>
+<div id="reuse" class="r"></div></section>
+<section><h2>少做牛顿迭代，波形还一致吗？</h2><p>下表用原始 Public100，关闭同参分叉。两台机器合计 6 轮中位数。两网格均通过的分母是 100，参考是本机原版。</p>
+<div id="math" class="r"></div>
+<p class="note">只凭直流残差无法保证后续步长选择一致。未通过的预测策略都保留为研究分支。</p></section>
+</div>
+<div id="panel2" hidden>
+<section><h2>默认流程完成后，输出电压回落了吗</h2>
+<p>25,600 个不同的派生工况中，有 55 个触发重新积分。下图只列其中原版也完成的工况，按原版相对细网格的时间积分误差排序。</p>
+<div class="controls"><label>参数表和行号<select id="diagnosis"></select></label>
+<label>时间段<select id="dx"><option value="0,50">全程</option><option value="29.5,35">输入回落</option><option value="31.5,33.5">输出翻转附近</option><option value="39,50">尾段</option></select></label>
+<label>细步长，最大 1.25 ns<select id="scheme"><option value="4">Gear2</option><option value="5">梯形法</option></select></label></div>
+<div id="dkpi" class="kpis"></div>
+<div class="legend"><span><i style="background:#9aafbc"></i>输入</span><span><i style="background:#b47628"></i>原版默认</span><span><i style="background:#475d80"></i>细步长</span><span><i style="background:#087868"></i>R10 局部细化</span></div>
+<div id="dwave" class="r"></div>
+<h3>R10 相对所选细步长的电压差，单位为 mV</h3><div id="derror" class="r"></div>
+<p class="muted">上方的两个 MAE 都针对 Gear2，按时间对分段线性曲线积分，两路信号取较大误差。图按 25 ns 采样作展示，细节可能被遮住。误差表使用所有采样点。两种方法使用同一器件模型，不能替代实物测量。<a href="tables/fine_landmarks.csv">过阈值时间</a> · <a href="tables/fine_metrics.csv">完整误差</a></p></section>
+<section><h2>区分“算得慢”和“时间停滞”</h2>
+<p>对照四例真实的求解轨迹。第一次告警后，记录给定牛顿工作量内已确认的仿真时间推进量。不同窗口用于观察轨迹。实际 R9 在至少 800 轮后检查失败次数与时间进度。</p>
+<div class="controls"><label>观察窗口<select id="horizon"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></label></div>
+<div id="progress" class="r"></div><div class="muted">以 1 ns 为参照。告警后还需至少 3 次失败，才可能触发重跑。R9 是经验判据。</div></section>
+<section><h2>长时复测后的精度统计</h2>
+<p>每张派生表有 100 行。对原版超过 5 秒的请求另开长时测试，直到收敛、明确中止或达到新上限。相同输入下的 R7 和 R9 是对照组，不应相加。</p>
+<div id="tail" class="r"></div><p class="muted">原版一致按完整导出文件比较。双积分检查仅覆盖异常行，要求同时通过 Gear2 和梯形法两种细步长解的两套网格。原版无法完成的行没有默认轨迹可供逐字节比较。</p></section>
+</div>
+<div id="panel3" hidden>
+<section><h2>100 条实测波形逐行检查</h2>
+<div class="controls"><label>原始行<select id="idx"></select></label>
+<label>信号<select id="sig"><option value="1">Vout</option><option value="2">Vinp</option></select></label>
+<label>视窗<select id="interval"><option value="0,50">全程 0–50 µs</option><option value="9.95,12">上升沿</option><option value="29.95,32">下降沿</option><option value="43,50">末段</option></select></label>
+</div><div id="wstats" class="kpis"></div>
+<div class="legend"><span><i style="background:#087868"></i>本机原版与加速版</span><span><i style="background:#b47628"></i>归档参考</span></div>
+<div id="wave" class="r"></div><h3>两条曲线的差值，单位为 mV</h3><div id="delta" class="r"></div>
+<p class="muted">上方统计始终取全程两个信号的较大误差。图中按所选信号和时间窗，使用两套原始采样时刻的并集作分段线性插值。差值为本机输出减去归档参考。</p></section>
+</div>
+<footer>可离线打开 · 计时单位为毫秒 · <a href="REPORT.md">完整研究报告</a> · <a href="RUN.md">复现实验</a> · <a href="tables/effects.csv">配对统计</a> · <a href="tables/long_cases.csv">异常工况明细</a></footer>
+</main>
+<script id="input" type="application/json">__INPUT_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), D=JSON.parse($('input').textContent)
+const names={stock:'原版 · 16 进程',v2:'CPU V2',cpu:'新版 CPU',pinned_dc:'固定分卡 · 只接直流',pinned:'固定分卡 · 只接直流',dc:'动态分配 · 只接直流',fixedpatch:'固定分卡 · 含瞬态',fixed:'固定分卡 · 含瞬态',patch3:'动态分卡 · 含瞬态',all:'动态分卡 · 含瞬态',flow:'按负载切换瞬态',auto:'启动与 CPU 重叠',balance:'按完成速率放行'}
+Object.assign(names,{dc2:'双卡 · 只接直流',fixed2:'双卡 · 固定分配',flow1:'单卡 · 动态切换',flow2:'双卡 · 动态切换',flow4:'四卡 · 动态切换',flow8:'八卡 · 动态切换'})
+const fmt=(v,d=1)=>Number(v).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d})
+function options(id,rows){let q=$(id);q.innerHTML=rows.map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');q.value=rows[0][0]}
+function cards(id,rows){$(id).innerHTML=rows.map(([n,title])=>'<div><b>'+n+'</b><span>'+title+'</span></div>').join('')}
+function table(id,head,rows){
+  const tr=(r,e)=>'<tr>'+r.map(t=>'<'+e+'>'+t+'</'+e+'>').join('')+'</tr>'
+  $(id).innerHTML='<table><thead>'+tr(head,'th')+'</thead><tbody>'+rows.map(r=>tr(r,'td')).join('')+'</tbody></table>'
+}
+function tabs(i){
+   document.querySelectorAll('nav button').forEach((b,j)=>{b.setAttribute('aria-selected',i===j?'true':'false');$('panel'+j).hidden=i!==j})
+}
+const th=['01　整批与队列','02　数学复用','03　迭代与恢复','04　波形精度']
+document.querySelector('nav').innerHTML=th.map((t,i)=>'<button role="tab" aria-controls="panel'+i+'">'+t+'</button>').join('')
+document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>tabs(j))
+function svg(width,h,contents,label){return '<svg role="img" aria-label="'+label+'" viewBox="0 0 '+width+' '+h+'">'+contents+'</svg>'}
+function txt(x,y,t,anchor='start'){return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>'}
+function line(x,y,a,b){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="#dce5e2"/>'}
+function plotAll(change=false){
+  const s=$('test').value,h=$('host').value,n=$('cards').value
+  $('cardctrl').hidden=s!=='multi'
+  const a=s==='single', b=s==='multi'
+  let rows,labels,keys,focus,clock
+  $('camp').hidden=s!=='live100'
+  if(s==='live100'){
+    labels=['cpu','dc2','fixed2','flow1','flow2','flow4','flow8'];focus='flow2'
+    rows=D.campaign.filter(x=>x.host===h).map(x=>({...x,mode:x.method}))
+    keys=[['wall_ms','整队墙钟'],['p99_ms','工况 P99'],['queue_ms','平均排队']]
+    clock='3 轮中位数。服务从首次启动到关闭都计时。每个策略的全部波形摘要均与同一份 R10 扫描一致。21 个恢复行另用两种积分方法核验。'
+    table('camptable',['执行路径','启动','退出','平均排队','工况 P99','整队耗时','吞吐（例/秒）'],labels.map(k=>{
+      const r=rows.find(x=>x.method===k)
+      return [names[k],fmt(r.started_ms),fmt(r.stopped_ms),fmt(r.queue_ms),fmt(r.p99_ms),fmt(r.wall_ms),fmt(r.cases_s)]
+    }))
+  }else if(a){
+    rows=D.public.filter(x=>x.host===h&&x.series==='prR')
+    labels=['stock','v2','cpu','pinned_dc','dc'];focus='dc'
+    keys=[['full_ms','全仿真'],['outer_ms','含外层入口']]
+    clock='12 轮中位数。常驻服务的初始化与关闭单列。两个程序的外层启动方式不同。'
+  }else if(b){
+    rows=D.multi.filter(x=>x.host===h&&x.visible===n)
+    labels=['v2','pinned','fixedpatch','patch3','flow'];focus='flow'
+    keys=[['wave_ms','整队墙钟'],['p99_dispatch','工况 P99']]
+    clock='4 轮中位数。全部 400 个请求重算，无跨表结果缓存。'
+  }else{
+    rows=D.stream.filter(x=>x.host===h&&x.series===s)
+    labels=s==='finalQueue'?['cpu','dc','fixed','all','flow','balance']:['cpu','flow','auto']
+    focus=s==='finalQueue'?'flow':'auto'
+    keys=[['wall_ms','整队墙钟'],['p99_ms','工况 P99'],['queue_ms','平均排队']]
+    clock='4 轮中位数。'+(s==='finalQueue'?'CUDA 服务已就绪。':'含首次 CUDA 启动与最终关闭。')+
+       (['finalQueue','coldBurst','coldBurst2'].includes(s)?'原版完成 1,198 例，输出均一致。另 2 例原版中止，恢复后通过细步长检查。':'原始表重复提交，重新计算每个请求。')+
+       (s==='cold4'?'自动策略只用 CPU。':s==='coldSix'?'本组显式降低了启动门槛。':'')
+  }
+  if(change)options('metric',keys)
+  const field=$('metric').value
+  const list=labels.map(k=>({key:k,v:+rows.find(x=>(x.variant||x.policy||x.mode)===k)[field]}))
+  const max=Math.max(...list.map(x=>x.v)),goal=list.find(x=>x.key===focus).v
+  cards('kpis',[[fmt(list[0].v)+' ms',names[labels[0]]],[fmt(goal)+' ms',names[focus]],[fmt(list[0].v/goal,2)+'×','两组中位数之比']])
+  $('bars').innerHTML=list.map(({key,v})=>'<div class="bar"><span>'+names[key]+'</span><div class="track"><i style="width:'+(v*100/max)+'%;background:'+(key===focus?'#087868':key===labels[0]?'#455f68':'#90a9ad')+'"></i></div><b>'+fmt(v)+' ms</b></div>').join('')
+  $('clock').textContent=clock+' 图中比值用于读图，配对加速与区间见报告。'
+  const live=D.timeline.some(x=>x.series===s)
+  $('timeline').hidden=!live
+  if(live){
+    if(change){options('policy',labels.map(k=>[k,names[k]]));$('policy').value=focus}
+    gantt()
+  }
+  table('scaling',['H200 数','CPU V2','固定分卡','动态切换','动态 P99','动态吞吐（例/秒）'],['1','2','4','8'].map(g=>{
+    const f=k=>D.multi.find(x=>x.host===h&&x.visible===g&&x.policy===k)
+    const m=f('flow')
+    return [g,fmt(f('v2').wave_ms),fmt(f('fixedpatch').wave_ms),fmt(m.wave_ms),fmt(m.p99_dispatch),fmt(m.throughput)]
+  }))
+}
+function gantt(){
+  const q=D.timeline.filter(r=>r.host===$('host').value&&r.rep===$('rep').value&&r.series===$('test').value&&r.mode===$('policy').value)
+  if(!q.length)return
+  const w=1000,h=q.length*25+48,max=Math.ceil(Math.max(...q.map(x=>+x.exit_ms))/250)*250
+  const X=v=>65+v*891/max
+  let t=''
+  for(let j=0;j<=5;j++){
+    const v=max*j/5
+    t+=line(X(v),7,X(v),h-31)+txt(X(v),h-8,fmt(v,0)+' ms','middle')
+  }
+  for(let [i,r]of q.entries()){
+    const y=10+i*25
+    t+=txt(4,y+13,'表 '+(i+1))
+    const bar=(a,b,color,name)=>'<rect x="'+X(a)+'" width="'+Math.max(.4,X(b)-X(a))+'" y="'+y+'" height="15" rx="2" fill="'+color+'"><title>'+name+' '+fmt(b-a)+' ms</title></rect>'
+    t+=bar(r.at_ms,r.start_ms,'#ecc786','排队')+bar(r.start_ms,r.exit_ms,+r.gpu_available?'#087868':'#67838c','执行')
+  }
+  $('gantt').innerHTML=svg(w,h,t,'逐表排队及仿真时间线')
+  $('gnotes').textContent='从计划到达到模拟进程退出。最后一张表在 '+fmt(Math.max(...q.map(x=>+x.exit_ms)))+' ms 时退出。服务关闭发生在此之后。可用 GPU 的表中仍有 CPU 工作。'
+}
+function mathTable(){
+  const list=D.math, fn=(s,k)=>list.find(r=>r.experiment===s&&r.arm===k)
+  const base=['v2','p0_split-100','p0_split-100_fan-1']
+  const cols=['执行路径','直流迭代','瞬态迭代','耗时 ms','逐字节一致','两网格通过']
+  const line=(n,r)=>[n,fmt(r.dc,0),fmt(r.tran,0),fmt(r.full_ms,2),fmt(r.exact,0),'<span class="'+(+r.both===100?'ok':'warn')+'">'+fmt(r.both,0)+'</span>']
+  table('reuse',cols,base.map((k,j)=>line(['CPU V2','共享后依次分支','共享后并行分支'][j],fn('cs10',k))))
+  const m=['p0_noclone-1','p4_noclone-1','p1_noclone-1','p4_noclone-1_phy-4','p4_noclone-1_cross-2','p4_noclone-1_cross-4']
+  table('math',cols,m.map((k,j)=>line(['独立求解','提前拒绝','GMIN 切线','24 维消元','共享代表点预测','变化列修正'][j],fn('rMath',k))))
+}
+function progress(){
+  const r=D.progress.filter(x=>x.horizon===$('horizon').value&&+x.total>=18000)
+  table('progress',['派生表编号／行','实际额外迭代','失败尝试','推进时间 ns'],r.map(x=>[x.seed+' / '+x.idx,fmt(+x.work-x.alarm_work,0),x.failures,'<span class="'+(+x.progress_ns<1?'warn':'ok')+'">'+fmt(x.progress_ns,5)+'</span>']))
+}
+function tails(){
+  const labels={rSafe:'先前 80 表 · R9',rReserve:'留出 60 表 · R7',rBound:'同 60 表 · R9',rFinal:'再测 100 表 · R9',rNovel:'逐行去重 A · R9',rDense:'逐行去重 A · R10',rConfirm:'逐行去重 B · R10',rRate:'逐行去重 B · R11',rLast:'逐行去重 C · R11'}
+  table('tail',['样本','请求','原版完成','原版中止','待定','原版一致','恢复','双积分通过','最差 MAE / mV'],D.tail.filter(r=>labels[r.series]).map(r=>[labels[r.series],r.requests,r.stock_converged,r.stock_aborted,r.stock_unresolved,r.stock_exact,r.recovered,r.verified+'/'+r.checked,fmt(r.worst_mV,3)]))
+}
+function interpolate(data,x,c){
+  const t=x*1e-6
+  let i=0
+  while(i+1<data.length&&data[i+1][0]<=t)i++
+  const a=data[i],b=data[i+1]
+  return !b||t<=a[0]?a[c]:a[c]+(b[c]-a[c])*(t-a[0])/(b[0]-a[0])
+}
+function traceChart(id,t,curves,units,h){
+  const values=curves.flatMap(x=>x.y)
+  const max=Math.max(...values),min=Math.min(...values)
+  const span=max-min||Math.max(1,Math.abs(min))*.2
+  const lo=min-.1*span,hi=max+.1*span,w=1020
+  const X=v=>97+886*(v-t[0])/(t[t.length-1]-t[0])
+  const Y=v=>14+(h-51)*(hi-v)/(hi-lo)
+  let txts=''
+  for(let i=0;i<=5;i++){
+    const x=t[0]+(t[t.length-1]-t[0])*i/5
+    txts+=line(X(x),10,X(x),h-36)+txt(X(x),h-10,fmt(x,2)+' µs','middle')
+  }
+  for(let i=0;i<=4;i++){
+    const y=lo+(hi-lo)*i/4
+    txts+=line(97,Y(y),985,Y(y))+txt(86,Y(y)+4,fmt(y,units==='V'?4:2)+' '+units,'end')
+  }
+  for (const r of curves){
+    txts+='<polyline fill="none" stroke="'+r.color+'" stroke-width="2.3" stroke-linejoin="round" points="'+t.map((v,i)=>X(v)+','+Y(r.y[i])).join(' ')+'"/>'
+  }
+  $(id).innerHTML=svg(w,h,txts,'电压随时间的变化')
+}
+function waves(){
+  const v=D.volts[+$('idx').value-1],c=+$('sig').value
+  cards('wstats',[[fmt(v.mae,3)+' mV','归档时刻 MAE'],[fmt(v.uniform,3)+' mV','均匀网格 MAE'],[fmt(v.peak,2)+' mV','归档时刻峰值绝对差']])
+  const [l,r]=$('interval').value.split(',').map(Number)
+  const t=[...new Set([l,r,...v.stock.map(x=>x[0]*1e6),...v.archive.map(x=>x[0]*1e6)])].filter(u=>u>=l&&u<=r).sort((x,y)=>x-y)
+  const x=t.map(q=>interpolate(v.stock,q,c)),y=t.map(q=>interpolate(v.archive,q,c))
+  traceChart('wave',t,[{y:y,color:'#b47628'},{y:x,color:'#087868'}],'V',270)
+  traceChart('delta',t,[{y:x.map((u,i)=>1000*(u-y[i])),color:'#475d80'}],'mV',185)
+}
+function comparePolicies(){
+  const set=$('cmp').value
+  const names={cpu:'CPU',flow2:'活跃度切换',fixed2:'固定',napfixed2:'固定 + 估时等待',napflow2:'活跃度切换 + 估时等待',naphome2:'固定槽位 + 活跃度切换 + 估时等待',backbare2:'积压切换',backlog2:'积压切换 + 估时等待'}
+  const q=D.policy.filter(x=>x.series===set).sort((a,b)=>+a.wall_ms-b.wall_ms)
+  $('cmptext').innerHTML=fmt(q[0].replicates,0)+' 轮中位数，计入启动和退出。'+(set==='liveC'?'每 990 ms 至多 8 张表，最后一表于 6,750 ms 到达。':'每 1,030 ms 到达 10 张表，最后一表于 10,070 ms 到达。')
+  table('cmptable',['配置','整队 ms','工况 P99 ms','平均排队 ms','例/秒'],q.map(r=>[names[r.method],...['wall_ms','p99_ms','queue_ms','cases_s'].map(n=>fmt(r[n]))]))
+}
+function diagnose(){
+  const v=D.badcases[+$('diagnosis').value],end=v.trace[v.trace.length-1]
+  const [l,r]=$('dx').value.split(',').map(Number),which=+$('scheme').value
+  const a=v.trace.filter(z=>z[0]>=l&&z[0]<=r),t=a.map(z=>z[0])
+  cards('dkpi',[[fmt(v.raw,3)+' mV','原版默认的全程 MAE'],[fmt(v.refined,3)+' mV','R10 的全程 MAE'],[fmt(end[2],4)+' / '+fmt(end[3],4)+' V','原版与 R10 末点']])
+  traceChart('dwave',t,[{y:a.map(z=>z[1]),color:'#9aafbc'},{y:a.map(z=>z[2]),color:'#b47628'},{y:a.map(z=>z[which]),color:'#475d80'},{y:a.map(z=>z[3]),color:'#087868'}],'V',280)
+  traceChart('derror',t,[{y:a.map(z=>(z[3]-z[which])*1000),color:'#087868'}],'mV',160)
+}
+function watch(keys,fn){keys.forEach(k=>$(k).onchange=fn)}
+watch(['test'],()=>plotAll(true));watch(['host','cards','metric'],()=>plotAll(false))
+watch(['rep','policy'],gantt);watch(['horizon'],progress);watch(['idx','sig','interval'],waves)
+options('idx',D.volts.map((_,i)=>[i+1,'#'+String(i+1).padStart(3,'0')]))
+options('diagnosis',D.badcases.map((r,i)=>[i,r.id]))
+watch(['diagnosis','dx','scheme'],diagnose)
+options('cmp',[['liveA','A 组 · 10,000 例'],['live100b','B 组 · 10,000 例'],['liveC','C 组 · 5,600 例']].filter(x=>D.policy.some(r=>r.series===x[0])))
+watch(['cmp'],comparePolicies)
+comparePolicies()
+diagnose()
+tabs(0);plotAll(true);mathTable();progress();tails();waves()
+</script>
+</body>
+</html>
