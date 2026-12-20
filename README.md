@@ -4,6 +4,7 @@
 
 - [任务一 · 稀疏 LU](task1/README.md) 收录 CPU、cuDSS、自研单卡及多卡求解器、真实 LU 轨迹算子对照和结果表。
 - [任务二 · 批量 NGSPICE](v10/nextsp/REPORT.md) 收录 Public100 基线、实验分支和统计摘要。
+- [任务二 · V11 跨电路仿真](v11/RESULTS.md) 在十个 ISCAS-85 电路中验证静态参数复用、精确缓存与 H200 就绪合批。[运行方法](v11/README.md)
 
 ## 任务二单拓扑基线
 
